@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+audio/semantic-v2-*.zip
+audio/semantic-v2-*.tmp
+outputs/audio/*
+outputs/compressed/*
+outputs/graphs/*
+outputs/reports/*
+!outputs/**/.gitkeep
+
