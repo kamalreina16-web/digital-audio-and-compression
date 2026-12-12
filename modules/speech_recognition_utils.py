@@ -12,11 +12,22 @@ def load_model(model_size="tiny.en"):
 
 def transcribe_local(x,sample_rate:int,model_size:str="tiny.en")->str:
     audio = resample_audio(np.asarray(x), sample_rate, 16000).astype(np.float32)
-    if not audio.size or np.max(np.abs(audio)) < 1e-4:
+    peak = float(np.max(np.abs(audio))) if audio.size else 0.0
+    if peak < 1e-4:
         raise RuntimeError("The recording is silent.")
+    # Browser microphone recordings can be very quiet. Normalize speech before
+    # Whisper's voice-activity detector so short, low-level clips are not lost.
+    if peak < 0.8:
+        audio = audio * (0.8 / peak)
     model = load_model(model_size)
-    segments, _ = model.transcribe(audio, language="en", vad_filter=True)
-    text = " ".join(segment.text.strip() for segment in segments).strip()
-    if not text: raise RuntimeError("ASR returned no speech")
-    return text
+    for use_vad in (True, False):
+        segments, _ = model.transcribe(audio, language="en", vad_filter=use_vad,
+                                       beam_size=5, condition_on_previous_text=False)
+        text = " ".join(segment.text.strip() for segment in segments).strip()
+        if text:
+            return text
+    raise RuntimeError(
+        "No words were recognized. Record a clear English sentence for 4–8 seconds, "
+        "speak close to the microphone, then try again."
+    )
 
