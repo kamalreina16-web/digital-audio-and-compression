@@ -1,2 +1,1 @@
-# Linux text-to-speech library used by pyttsx3 on Streamlit Community Cloud
 espeak-ng
